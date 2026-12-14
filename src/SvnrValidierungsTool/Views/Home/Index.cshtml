@@ -1,0 +1,89 @@
+﻿@model SvnrFormularViewModel
+@{
+    ViewData["Title"] = "SVNR prüfen";
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Sozialversicherungsnummer prüfen</h1>
+                <p class="text-muted mb-4">Die Eingaben werden bereits während des Tippens geprüft.</p>
+
+                <form id="svnr-formular" asp-action="Index" method="post" novalidate autocomplete="off">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Svnr" class="form-label"></label>
+                        <input asp-for="Svnr" class="form-control form-control-lg font-monospace @(ViewData.ModelState["Svnr"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               inputmode="numeric" maxlength="11" placeholder="z. B. 1237010180"
+                               aria-describedby="svnr-hinweis" />
+                        <div id="svnr-hinweis" class="form-text" data-live-hinweis="svnr">10 Ziffern, z. B. 1237010180</div>
+                        <span asp-validation-for="Svnr" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Geburtsdatum" class="form-label"></label>
+                        <input asp-for="Geburtsdatum" class="form-control form-control-lg font-monospace @(ViewData.ModelState["Geburtsdatum"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               inputmode="numeric" maxlength="10" placeholder="TT.MM.JJJJ"
+                               aria-describedby="geburtsdatum-hinweis" />
+                        <div id="geburtsdatum-hinweis" class="form-text" data-live-hinweis="geburtsdatum">Format: TT.MM.JJJJ</div>
+                        <span asp-validation-for="Geburtsdatum" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Prüfen und speichern</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Live-Prüfung</h2>
+
+                <ul class="list-unstyled pruefschritte mb-4" id="live-schritte" aria-live="polite">
+                    <li class="pruefschritt" data-status="offen">
+                        <span class="pruefschritt-symbol" aria-hidden="true"></span>
+                        <div>
+                            <div class="fw-semibold">Format-Prüfung</div>
+                            <div class="small text-muted pruefschritt-meldung">Genau 10 Ziffern, erste Ziffer ≠ 0</div>
+                        </div>
+                    </li>
+                    <li class="pruefschritt" data-status="offen">
+                        <span class="pruefschritt-symbol" aria-hidden="true"></span>
+                        <div>
+                            <div class="fw-semibold">Prüfziffer</div>
+                            <div class="small text-muted pruefschritt-meldung">Modulo-11-Verfahren, 4. Stelle</div>
+                        </div>
+                    </li>
+                    <li class="pruefschritt" data-status="offen">
+                        <span class="pruefschritt-symbol" aria-hidden="true"></span>
+                        <div>
+                            <div class="fw-semibold">Geburtsdatum-Abgleich</div>
+                            <div class="small text-muted pruefschritt-meldung">Letzte 6 Ziffern (TTMMJJ) gegen das Geburtsdatum</div>
+                        </div>
+                    </li>
+                </ul>
+
+                <div id="live-gesamt" class="alert alert-secondary mb-4" role="status">
+                    Noch keine vollständige Eingabe.
+                </div>
+
+                <h3 class="h6 text-muted">Aufbau der SVNR</h3>
+                <div class="svnr-aufbau font-monospace">
+                    <span class="teil teil-laufnummer" title="Laufnummer">LLL</span><span class="teil teil-pruefziffer" title="Prüfziffer">P</span><span class="teil teil-datum" title="Geburtsdatum">TTMMJJ</span>
+                </div>
+                <ul class="small text-muted mt-2 mb-0">
+                    <li><strong>LLL</strong> – Laufnummer (erste Ziffer nicht 0)</li>
+                    <li><strong>P</strong> – Prüfziffer (Gewichte 3, 7, 9, 5, 8, 4, 2, 1, 6; Summe mod 11)</li>
+                    <li><strong>TTMMJJ</strong> – Geburtsdatum (Monat 13–15 = Überlauf)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/svnr-live.js" asp-append-version="true"></script>
+}

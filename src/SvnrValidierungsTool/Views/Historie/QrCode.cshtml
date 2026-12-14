@@ -1,0 +1,48 @@
+@model HistorieQrCodeViewModel
+@{
+    ViewData["Title"] = "QR-Code";
+    var eintrag = Model.Eintrag;
+}
+
+<h1 class="h3 mb-1">QR-Code aus der Historie</h1>
+<p class="text-muted">Gespeicherte Prüfung vom @Anzeige.Zeitpunkt(eintrag.ValidiertAm) – es wurde keine neue Validierung durchgeführt.</p>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Gespeicherte Daten</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">SVNR</dt>
+                    <dd class="col-sm-7 font-monospace">@Anzeige.Svnr(eintrag.Svnr)</dd>
+                    <dt class="col-sm-5">Geburtsdatum</dt>
+                    <dd class="col-sm-7">@Anzeige.Datum(eintrag.Geburtsdatum)</dd>
+                    <dt class="col-sm-5">Validiert am</dt>
+                    <dd class="col-sm-7">@Anzeige.Zeitpunkt(eintrag.ValidiertAm)</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge @(eintrag.IstGueltig ? "text-bg-success" : "text-bg-danger")">@(eintrag.IstGueltig ? "gültig" : "ungültig")</span>
+                    </dd>
+                    @if (!string.IsNullOrEmpty(eintrag.Fehlerbeschreibung))
+                    {
+                        <dt class="col-sm-5">Grund</dt>
+                        <dd class="col-sm-7 small">@eintrag.Fehlerbeschreibung</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">QR-Code</h2>
+                <partial name="_QrCode" model="Model.QrCode" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">Zurück zur Historie</a>
+</div>

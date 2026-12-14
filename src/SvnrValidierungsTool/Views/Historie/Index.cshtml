@@ -1,0 +1,59 @@
+@model List<HistorieEintragViewModel>
+@{
+    ViewData["Title"] = "Historie";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Validierungs-Historie</h1>
+        <p class="text-muted mb-0">Alle durchgeführten Prüfungen, neueste zuerst.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Neue Prüfung</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Es wurden noch keine Prüfungen durchgeführt.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">SVNR</th>
+                        <th scope="col">Geburtsdatum</th>
+                        <th scope="col">Zeitstempel</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Aktion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var eintrag in Model)
+                    {
+                        <tr>
+                            <td class="font-monospace">@Anzeige.Svnr(eintrag.Svnr)</td>
+                            <td>@Anzeige.Datum(eintrag.Geburtsdatum)</td>
+                            <td>@Anzeige.Zeitpunkt(eintrag.ValidiertAm)</td>
+                            <td>
+                                @if (eintrag.IstGueltig)
+                                {
+                                    <span class="badge text-bg-success">gültig</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-danger" title="@eintrag.Fehlerbeschreibung">ungültig</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="QrCode" asp-route-id="@eintrag.Id" class="btn btn-sm btn-outline-primary">QR-Code anzeigen</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="small text-muted mt-2">@Model.Count Einträge</p>
+}

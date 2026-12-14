@@ -1,0 +1,51 @@
+@model ErgebnisViewModel
+@{
+    ViewData["Title"] = "Ergebnis";
+}
+
+<div class="alert @(Model.IstGueltig ? "alert-success" : "alert-danger") d-flex align-items-center gap-3" role="alert">
+    <span class="fs-2" aria-hidden="true">@(Model.IstGueltig ? "✓" : "✗")</span>
+    <div>
+        <div class="h4 mb-0">Die SVNR ist @(Model.IstGueltig ? "gültig" : "ungültig").</div>
+        <div class="small">Die Prüfung wurde in der Historie gespeichert.</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Geprüfte Daten</h2>
+                <dl class="row mb-4">
+                    <dt class="col-sm-5">SVNR</dt>
+                    <dd class="col-sm-7 font-monospace">@Anzeige.Svnr(Model.Svnr)</dd>
+                    <dt class="col-sm-5">Geburtsdatum</dt>
+                    <dd class="col-sm-7">@Anzeige.Datum(Model.Geburtsdatum)</dd>
+                    <dt class="col-sm-5">Validiert am</dt>
+                    <dd class="col-sm-7">@Anzeige.Zeitpunkt(Model.ValidiertAm)</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge @(Model.IstGueltig ? "text-bg-success" : "text-bg-danger")">@(Model.IstGueltig ? "gültig" : "ungültig")</span>
+                    </dd>
+                </dl>
+
+                <h2 class="h5 mb-3">Prüfschritte</h2>
+                <partial name="_Pruefschritte" model="Model.Schritte" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">QR-Code</h2>
+                <partial name="_QrCode" model="Model.QrCode" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+    <a asp-action="Index" class="btn btn-primary">Neue Prüfung</a>
+    <a asp-controller="Historie" asp-action="Index" class="btn btn-outline-secondary">Zur Historie</a>
+</div>

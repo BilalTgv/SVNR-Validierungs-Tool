@@ -1,0 +1,21 @@
+@model IReadOnlyList<Pruefschritt>
+
+<ul class="list-unstyled pruefschritte mb-0">
+    @foreach (var schritt in Model)
+    {
+        var status = schritt.Status switch
+        {
+            PruefStatus.Bestanden => "bestanden",
+            PruefStatus.Fehlgeschlagen => "fehlgeschlagen",
+            _ => "offen"
+        };
+
+        <li class="pruefschritt" data-status="@status">
+            <span class="pruefschritt-symbol" aria-hidden="true"></span>
+            <div>
+                <div class="fw-semibold">@schritt.Name</div>
+                <div class="small text-muted">@schritt.Meldung</div>
+            </div>
+        </li>
+    }
+</ul>

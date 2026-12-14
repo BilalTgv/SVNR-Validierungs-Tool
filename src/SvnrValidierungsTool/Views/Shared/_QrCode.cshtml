@@ -1,0 +1,10 @@
+@model QrCodeViewModel
+
+<div class="text-center">
+    <img src="@Model.BildDataUrl" alt="QR-Code mit den Validierungsdaten" class="qr-code img-fluid border rounded" />
+</div>
+
+<details class="mt-3">
+    <summary class="small text-muted">Inhalt des QR-Codes anzeigen</summary>
+    <pre class="small bg-light border rounded p-2 mt-2 mb-0">@Model.Inhalt</pre>
+</details>
